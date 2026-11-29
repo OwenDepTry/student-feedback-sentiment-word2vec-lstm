@@ -97,23 +97,47 @@ Ghi ngày, việc đã làm, số liệu đọc được từ notebook. Mỗi l�
 ## Tuần 3 (29/11–05/12)
 
 ### C4 – Đánh giá test
-- Ngày nhận test:
+- Ngày nhận test: 30/11/2026 (chạy notebook tuần 3 cùng ngày). SHA-256 của `ood3125_test.csv` khớp với mã trong notebook; checkpoint E4 (epoch 5) qua bước kiểm tra SHA-256 với `decision.json`.
+- Tập test: 313 câu (100 negative, 113 neutral, 100 positive).
 - Bảng test (E1 vs LSTM):
-- Ma trận nhầm lẫn LSTM:
-- Một điểm khác biệt E1 vs LSTM (có số):
-- Nhãn có F1 thấp nhất của LSTM + đối chiếu ma trận:
-- Macro-F1 validation → test: …… → ……; giới hạn khi diễn giải:
+
+| Mô hình | Accuracy | Macro-F1 | F1 neg | F1 neu | F1 pos |
+|---|---|---|---|---|---|
+| E1 (TF–IDF + LogReg) | 0,9872 | 0,9874 | 1,0000 | 0,9821 | 0,9802 |
+| E4 (LSTM đã khóa) | 0,9808 | 0,9812 | 0,9851 | 0,9737 | 0,9848 |
+
+  Số chưa làm tròn: macro-F1 E1 = 0,9874469590, E4 = 0,9811768037.
+- Ma trận nhầm lẫn LSTM (hàng = nhãn thật, cột = dự đoán):
+
+| | negative | neutral | positive |
+|---|---|---|---|
+| negative | 99 | 1 | 0 |
+| neutral | 2 | 111 | 0 |
+| positive | 0 | 3 | 97 |
+
+- Một điểm khác biệt E1 vs LSTM (có số): E1 vẫn cao hơn LSTM trên test, macro-F1 0,9874 so với 0,9812 (chênh 0,0063); E1 sai 4/313 câu, LSTM sai 6/313 câu. Khác biệt rõ nhất ở negative: E1 đạt F1 = 1,0000 (không sai câu nào), còn LSTM có 1 câu negative bị đoán thành neutral và 2 câu neutral bị đoán thành negative nên F1 negative chỉ 0,9851. Ngược lại LSTM nhỉnh hơn ở positive (0,9848 so với 0,9802). Hai mô hình sai chung 3 câu (ood:01121, ood:01321, ood:02981).
+- Nhãn có F1 thấp nhất của LSTM + đối chiếu ma trận: neutral (0,9737). Ma trận cho thấy cả 6 lỗi của LSTM đều dính đến neutral: 2 câu neutral bị đoán thành negative (recall neutral = 111/113 = 0,9823), và 4 câu nhãn khác bị kéo về neutral (1 negative + 3 positive, precision neutral = 111/115 = 0,9652). Neutral thấp nhất vì nó vừa bị mất câu vừa "hút" câu của hai nhãn còn lại, tức là ranh giới khó nằm ở hai phía của neutral. Không có câu nào bị nhầm thẳng giữa negative và positive.
+- Macro-F1 validation → test: 0,9810 → 0,9812 (chênh +0,0002); giới hạn khi diễn giải: test chỉ có 313 câu, mỗi câu sai làm accuracy giảm khoảng 0,0032, nên chênh 0,0002 nhỏ hơn nhiều so với một câu và không thể kết luận mô hình "tốt hơn" trên test. Ngoài ra chỉ có một seed và một lần chia dữ liệu, và test lấy từ cùng nguồn với train: nhiều câu test có cùng khuôn mẫu với câu train (ví dụ chuỗi câu "ChatGPT hỗ trợ tìm kiếm ý tưởng khá nhanh, nhưng/song/dù vậy…"), nên điểm cao ở đây chưa chắc đúng với phản hồi viết tự do ngoài thực tế.
 
 ### Phân tích lỗi (seed = 66)
+Số lỗi theo nhãn thật: negative 1, neutral 2, positive 3. Mỗi nhãn lấy 1 câu bằng seed 66. Tần suất cụm từ trong train là số mình đếm thêm để kiểm tra giả thuyết (không nằm trong notebook).
+
 | row_id | Nhãn thật | Dự đoán | Dấu hiệu trong câu | Giả thuyết nguyên nhân |
 |---|---|---|---|---|
-| | negative | | | |
-| | neutral | | | |
-| | positive | | | |
+| ood:00417 | negative | neutral | "Tưởng AI sẽ tiết kiệm công sức ở đối chiếu thông tin dù vậy hệ thống vẫn gán sai nguồn cho một địa danh." Không có từ cảm xúc trực tiếp (bực, thất vọng…); ý chê nằm ở vế sau "dù vậy… gán sai nguồn". | Cụm "dù vậy" xuất hiện trong 32 câu train thì 29 câu là neutral (khuôn "… khá nhanh, dù vậy …"), nên LSTM có thể coi đây là câu "khen–chê cân bằng". E1 đoán đúng, có thể nhờ bigram "gán sai" (15/15 câu train chứa nó là negative). |
+| ood:01321 | neutral | negative | "Khi làm bài tập môn kinh tế lượng, mình dùng ChatGPT để hỏi cách đọc kết quả hồi quy." Câu mô tả cách dùng, không khen không chê. | Không có từ cảm xúc nên mô hình dựa vào từ chủ đề. "kết quả" có trong 156 câu train, 98 câu (63%) là negative ("kết quả khó dùng", "kết quả cần rà lại"…), và mở đầu "Khi làm…, mình…" giống khuôn câu than phiền. "hồi quy" chỉ xuất hiện 1 lần trong train nên gần như không mang thông tin. E1 cũng sai (đoán positive), cho thấy câu này khó với cả hai. |
+| ood:02653 | positive | neutral | "Tui dùng AI để hỏi lại những phần chưa hiểu sau giờ học, tiện lợi hơn nhiều so với phải chờ gặp thầy cô". Khen gián tiếp bằng so sánh, không có "rất". | "dùng AI để" thường mở đầu câu mô tả (40/97 câu train là neutral), "so với" nghiêng hẳn về neutral (34/50, khuôn "ở mức tương đương với…"), còn "chưa hiểu" mang sắc thái tiêu cực. Tín hiệu khen duy nhất là "tiện lợi hơn nhiều", trong khi positive ở train chủ yếu dựa vào "rất" (628/698 câu chứa "rất" là positive). |
 
 ### (Tự chọn) Cặp câu tự viết
-- Câu A: ……  nhãn kỳ vọng: ……  dự đoán: ……
-- Câu B: ……  nhãn kỳ vọng: ……  dự đoán: ……
+
+### (Tự chọn) Cặp câu tự viết
+- Nhãn kỳ vọng ghi ngày 30/11/2026, trước khi chạy dự đoán. Hai câu chỉ khác một yếu tố: "rất" (khen) thay bằng "không" (phủ định).
+- Câu A: "Gemini giải thích bài rất dễ hiểu."  nhãn kỳ vọng: positive  dự đoán: **positive** (đúng)
+- Câu B: "Gemini giải thích bài không dễ hiểu."  nhãn kỳ vọng: negative  dự đoán: **positive** (sai)
+- Nhận xét: LSTM không xử lý được phủ định trong cặp này. Mọi token của hai câu đều có trong từ vựng, nên lỗi không do `<unk>`. Cụm "không dễ" chưa từng xuất hiện trong train, còn "dễ hiểu" có trong 20 câu train thì 19 câu là positive, nên mô hình bám vào "giải thích… dễ hiểu". "không" lại rải đều ở cả ba nhãn (202 negative / 152 neutral / 75 positive trong 429 câu), nên không đủ để đảo nhãn. Xác suất positive (tính thêm ngoài notebook) giảm từ 0,986 ở câu A xuống 0,809 ở câu B, tức "không" có làm mô hình bớt chắc chắn nhưng chưa đủ để đổi dự đoán. E1 cũng đoán cả hai câu là positive. Đây chỉ là một cặp câu nên chỉ minh họa, không đủ để kết luận chung.
+
+### Ghi chú môi trường tuần 3
+- Lần chạy tuần 3 này dùng Linux, Python 3.13, torch 2.15.0, gensim 4.4.0, scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1 (khác máy tuần 1–2 ở Python, numpy, pandas). LSTM dùng checkpoint đã khóa nên dự đoán không phụ thuộc máy; E1 được huấn luyện lại trên train trong notebook. Nên chạy lại "Restart & Run All" trên laptop và đối chiếu các số trên trước khi nộp.
 
 ### C5 – Báo cáo
 - [ ] Đối chiếu mọi số liệu trong báo cáo với output notebook
