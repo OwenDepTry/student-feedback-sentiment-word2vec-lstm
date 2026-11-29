@@ -137,7 +137,7 @@ Số lỗi theo nhãn thật: negative 1, neutral 2, positive 3. Mỗi nhãn l�
 - Nhận xét: LSTM không xử lý được phủ định trong cặp này. Mọi token của hai câu đều có trong từ vựng, nên lỗi không do `<unk>`. Cụm "không dễ" chưa từng xuất hiện trong train, còn "dễ hiểu" có trong 20 câu train thì 19 câu là positive, nên mô hình bám vào "giải thích… dễ hiểu". "không" lại rải đều ở cả ba nhãn (202 negative / 152 neutral / 75 positive trong 429 câu), nên không đủ để đảo nhãn. Xác suất positive (tính thêm ngoài notebook) giảm từ 0,986 ở câu A xuống 0,809 ở câu B, tức "không" có làm mô hình bớt chắc chắn nhưng chưa đủ để đổi dự đoán. E1 cũng đoán cả hai câu là positive. Đây chỉ là một cặp câu nên chỉ minh họa, không đủ để kết luận chung.
 
 ### Ghi chú môi trường tuần 3
-- Lần chạy tuần 3 này dùng Linux, Python 3.13, torch 2.15.0, gensim 4.4.0, scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1.1 (khác máy tuần 1–2 ở Python, numpy, pandas). LSTM dùng checkpoint đã khóa nên dự đoán không phụ thuộc máy; E1 được huấn luyện lại trên train trong notebook. Nên chạy lại "Restart & Run All" trên laptop và đối chiếu các số trên trước khi nộp.
+- Notebook tuần 3 được chạy "Restart & Run All" trên laptop Windows (VS Code, Python 3.12.0), cùng môi trường với tuần 1–2. Output trùng khớp hoàn toàn với một lần chạy kiểm tra trên Linux (Python 3.13, torch 2.15.0, gensim 4.4.0, scikit-learn 1.9.1), nên kết quả tái lập được trên hai máy.
 
 ### C5 – Báo cáo
 - [ ] Đối chiếu mọi số liệu trong báo cáo với output notebook
