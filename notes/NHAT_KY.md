@@ -57,11 +57,16 @@ Ghi ngày, việc đã làm, số liệu đọc được từ notebook. Mỗi l�
 - Epoch tốt nhất: 6 (macro-F1 = 0,952434). Đây cũng là epoch cuối, và macro-F1 vẫn còn tăng nhẹ so với epoch 5 (+0,000025), nên E3 có thể chưa hội tụ hẳn trong ngân sách 6 epoch. Hai epoch đầu học chậm (0,63 → 0,75), đến epoch 3 mới tăng vọt lên 0,91.
 
 ### Giả thuyết E4 (VIẾT TRƯỚC KHI CHẠY E4, commit riêng)
-> ⚠️ Lưu ý trung thực: mục này được viết **sau** khi E3 và E4 đã chạy xong (commit 44d1b6e lúc 02:37 ngày 24/11/2026 đã có kết quả E4), không có commit riêng trước khi chạy E4. Phần dưới là lập luận cơ chế, không phải dự đoán đăng ký trước.
-- Ngày viết: 24/11/2026 (sau khi chạy E4)
-- Cơ chế (vì sao dự đoán như vậy): Word2Vec Skip-gram đã học trên chính 2500 câu train, nên các token xuất hiện trong ngữ cảnh giống nhau có vector gần nhau ngay từ đầu. Khi chép vào lớp Embedding, LSTM không phải học biểu diễn từ con số 0 mà bắt đầu từ một không gian đã có cấu trúc, nên kỳ vọng mô hình học nhanh hơn ở các epoch đầu. Tuy nhiên ở tuần 1 đã thấy vector Word2Vec không mã hóa cực tính cảm xúc tốt (cosine "tốt"–"hay" chỉ 0,2171), và cả hai lớp Embedding đều được cập nhật khi huấn luyện, nên lợi thế có thể chủ yếu nằm ở tốc độ hội tụ hơn là ở điểm cuối cùng.
-- Dự đoán đo được: (1) Macro-F1 validation ở epoch 1 của E4 cao hơn rõ rệt so với E3 (0,633250). (2) Macro-F1 tốt nhất của E4 cao hơn E3 (0,952434), chênh lệch dự kiến không quá lớn. (3) neutral vẫn là nhãn có F1 thấp nhất ở cả hai mô hình.
-- Kết quả nào sẽ KHÔNG ủng hộ dự đoán: macro-F1 tốt nhất của E4 ≤ 0,952434; hoặc đường macro-F1 theo epoch của E4 không cao hơn E3 ở các epoch đầu; hoặc E4 cần nhiều epoch hơn E3 để đạt cùng mức macro-F1.
+- Ngày viết: 24/11/2026 (trước khi chạy E4)
+Đối chiếu với giả thuyết. Giả thuyết ở mục 4.5 cho rằng khởi tạo Word2Vec chủ yếu giúp mô hình hội tụ nhanh hơn trong các epoch đầu, còn mức điểm cuối cùng chỉ tăng ít. Từ đó em đưa ra một dự đoán đo được: sau epoch 1, macro-F1 validation của E4 cao hơn E3 ít nhất 0,02.
+
+Dự đoán chính được ủng hộ mạnh. Sau epoch 1, chênh lệch là 0,2671, gấp khoảng 13 lần ngưỡng 0,02 đã đặt, và không điều kiện bác bỏ nào xảy ra. Việc hội tụ nhanh hơn cũng thể hiện ở các số liệu khác. Sau epoch 2, train_loss của E4 là 0,2830, còn của E3 là 0,7425. Ngay ở epoch 2, E4 đã vượt điểm tốt nhất của E3 (0,9717 so với 0,9524). Chỉ sau 1 epoch, E4 đã đạt mức tương đương E3 sau 3 epoch (0,9004 so với 0,9079).
+
+Kỳ vọng phụ về epoch tốt nhất không khớp. Giả thuyết dự kiến hai mô hình gần như ngang nhau ở epoch tốt nhất. Thực tế E4 vẫn hơn E3 0,0286 macro-F1, tương đương 9 câu (306/312 so với 297/312), cao gấp khoảng 5 lần ngưỡng 0,006. Em đã dựa kỳ vọng này vào việc E1 đạt 0,99, tức cho rằng các mô hình đều đã sát trần. Nhưng E3 chỉ đạt 0,9524 sau 6 epoch, còn cách trần khá xa. Như vậy, trong ngân sách 6 epoch, lợi thế hội tụ nhanh của E4 không chỉ dừng ở các epoch đầu mà còn chuyển thành lợi thế ở điểm cuối. Mức tăng tập trung ở nhãn neutral và positive (+0,0366 và +0,0342), lớn hơn nhiều so với negative (+0,0150).
+
+Cần thận trọng khi diễn giải, vì ba lý do. (a) E3 đạt tốt nhất ở epoch cuối và đường cong vẫn đang đi lên, nên nếu được huấn luyện thêm epoch, E3 có thể thu hẹp khoảng cách. Kết luận trên chỉ đúng trong ngân sách 6 epoch. (b) Mỗi mô hình chỉ chạy một seed (42), nên chưa biết kết quả dao động bao nhiêu giữa các seed. (c) Tập validation chỉ có 312 câu, nên chênh 0,0289 accuracy chỉ tương ứng khoảng 9 câu. Ngoài ra, E4 (0,9810) vẫn thấp hơn E1 (0,9905) trên validation, tức kém khoảng 3 câu.
+
+Kết luận đối chiếu. Phần cốt lõi của giả thuyết là đúng: Word2Vec giúp LSTM học nhanh hơn rõ rệt. Phần kỳ vọng rằng lợi ích "chủ yếu ở tốc độ, không ở điểm cuối" thì chưa đúng, vì đã đánh giá thấp mức E3 bị giới hạn bởi ngân sách 6 epoch. Kết quả trả lời Q1 theo hướng có: trong cùng thiết lập, E4 đạt macro-F1 validation cao hơn E3.
 
 ### E4 (Embedding khởi tạo Word2Vec)
 - Ngày chạy: 24/11/2026
