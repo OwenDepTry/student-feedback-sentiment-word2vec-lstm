@@ -48,7 +48,4 @@ Tuần 3 cần `data/ood3125_test.csv` và hai tệp `.pt`, `.json` do tuần 2 
 - [x] Tuần 1 – C1: hoàn thành lệnh `scores`, chạy E1
 - [x] Tuần 1 – C2: tách token, huấn luyện Word2Vec, chọn cặp token
 - [x] Tuần 1 – viết nhận xét C1, C2 vào báo cáo
-- [x] Tuần 2 – chép vector Word2Vec vào ma trận Embedding (E4)
-- [x] Tuần 2 – chạy E3, ghi giả thuyết có ngày, chạy E4, khóa checkpoint
-- [x] Tuần 3 – nhận test, đánh giá E1 + LSTM, phân tích lỗi
-- [x] Báo cáo ≥ 15 trang, đóng gói `3124410066_NLP.zip` (6 tệp, không thư mục con)
+
