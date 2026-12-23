@@ -43,9 +43,3 @@ jupyter notebook
 ```
 Chạy lần lượt week1 → week2 → week3, mỗi notebook "Restart & Run All".
 Tuần 3 cần `data/ood3125_test.csv` và hai tệp `.pt`, `.json` do tuần 2 tạo (ở thư mục gốc).
-
-## Tiến độ
-- [x] Tuần 1 – C1: hoàn thành lệnh `scores`, chạy E1
-- [x] Tuần 1 – C2: tách token, huấn luyện Word2Vec, chọn cặp token
-- [x] Tuần 1 – viết nhận xét C1, C2 vào báo cáo
-
