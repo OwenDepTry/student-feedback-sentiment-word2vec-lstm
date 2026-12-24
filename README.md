@@ -40,6 +40,3 @@ notes/NHAT_KY.md         Nhật ký làm bài, số liệu, giả thuyết
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 jupyter notebook
-```
-Chạy lần lượt week1 → week2 → week3, mỗi notebook "Restart & Run All".
-Tuần 3 cần `data/ood3125_test.csv` và hai tệp `.pt`, `.json` do tuần 2 tạo (ở thư mục gốc).
